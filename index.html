@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Laporan Bulanan PMSK - JHEAINS</title>
+  <script src="https://tailwindcss.com"></script>
+  <!-- Pustaka Rasmi Supabase JS -->
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans">
+
+  <!-- Header -->
+  <header class="bg-emerald-800 text-white shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div>
+        <h1 class="text-lg font-bold tracking-wide">PORTAL LAPORAN BULANAN PMSK</h1>
+        <p class="text-xs text-emerald-200">Penggerak Masyarakat Saudara Kita • JHEAINS Daerah</p>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <span id="status-sambungan" class="bg-emerald-950 text-emerald-300 px-3 py-1 rounded-full text-xs">Menyambung...</span>
+        <button onclick="simpanLaporan()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold px-3 py-1.5 rounded shadow">Simpan Draf</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Maklumat Pegawai -->
+    <section class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+      <div class="flex justify-between items-center border-b pb-3 mb-4">
+        <h2 class="font-bold text-emerald-800">MAKLUMAT PEGAWAI & TEMPOH LAPORAN</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">Bulan Laporan</label>
+          <select id="bulan" class="w-full border rounded p-2 bg-emerald-50 font-semibold">
+            <option value="1">JANUARI</option><option value="2">FEBRUARI</option><option value="3">MAC</option>
+            <option value="4">APRIL</option><option value="5">MEI</option><option value="6">JUN</option>
+            <option value="7">JULAI</option><option value="8">OGOS</option><option value="9">SEPTEMBER</option>
+            <option value="10">OKTOBER</option><option value="11">NOVEMBER</option><option value="12">DISEMBER</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">Tahun</label>
+          <input id="tahun" type="number" value="2027" class="w-full border rounded p-2 bg-emerald-50 font-semibold">
+        </div>
+        <div class="md:col-span-2">
+          <label class="block font-medium text-slate-600 mb-1">Nama Pegawai</label>
+          <input id="nama_pegawai" type="text" value="SOBI @ MOHD SOBI BIN HADIPIN" class="w-full border rounded p-2 bg-slate-50">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">No. MyKad</label>
+          <input id="no_mykad" type="text" placeholder="850101-12-XXXX" class="w-full border rounded p-2">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">Tempat Bertugas</label>
+          <input id="tempat_bertugas" type="text" value="JHEAINS RANAU" class="w-full border rounded p-2 bg-slate-50">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">No. Telefon</label>
+          <input id="no_telefon" type="text" placeholder="013-888XXXX" class="w-full border rounded p-2">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-600 mb-1">E-mel</label>
+          <input id="email" type="email" placeholder="nama@sabah.gov.my" class="w-full border rounded p-2">
+        </div>
+      </div>
+    </section>
+
+    <!-- Contoh Ujian Modul Program -->
+    <section class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 space-y-4">
+      <h3 class="font-bold text-slate-800">Ujian Rekod Program PMSK</h3>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+        <input id="nama_program" type="text" placeholder="Nama Program" class="border rounded p-2">
+        <input id="tarikh_program" type="date" class="border rounded p-2">
+        <input id="tempat_program" type="text" placeholder="Tempat Program" class="border rounded p-2">
+        <input id="catatan_program" type="text" placeholder="Catatan" class="border rounded p-2">
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Konfigurasi Supabase Anda
+    const SUPABASE_URL = 'https://ktywuwzuddnwysgiypuv.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_fWUbVuomy1w5rbActi48Mg_6-lOkqgv';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Semak status sambungan sebaik sahaja halaman dibuka
+    window.addEventListener('DOMContentLoaded', () => {
+      const badge = document.getElementById('status-sambungan');
+      if (db) {
+        badge.innerText = '● Supabase Bersambung';
+      } else {
+        badge.innerText = '● Ralat Sambungan';
+        badge.classList.replace('text-emerald-300', 'text-red-300');
+      }
+    });
+
+    // Fungsi contoh menguji penghantaran data ke jadual laporan_program
+    async function simpanLaporan() {
+      const namaProgram = document.getElementById('nama_program').value;
+      const tarikh = document.getElementById('tarikh_program').value;
+      const tempat = document.getElementById('tempat_program').value;
+      const catatan = document.getElementById('catatan_program').value;
+
+      if (!namaProgram || !tarikh) {
+        alert('Sila isi sekurang-kurangnya Nama Program dan Tarikh untuk menguji simpanan.');
+        return;
+      }
+
+      const { data, error } = await db
+        .from('laporan_program')
+        .insert([{ nama_program: namaProgram, tarikh: tarikh, tempat: tempat, catatan: catatan }]);
+
+      if (error) {
+        alert('Ralat semasa menyimpan: ' + error.message);
+        console.error(error);
+      } else {
+        alert('Berjaya! Data telah disimpan ke pangkalan data Supabase.');
+      }
+    }
+  </script>
+</body>
+</html>
